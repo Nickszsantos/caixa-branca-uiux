@@ -1,0 +1,42 @@
+@startuml grafo_calcularAcrescimo
+title Grafo de fluxo de controle - calcularAcrescimo (N=8, E=10, V(G)=4)
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam ArrowColor #333333
+
+usecase "1" as n1
+usecase "2" as n2
+usecase "3" as n3
+usecase "4" as n4
+usecase "5" as n5
+usecase "6" as n6
+usecase "7" as n7
+usecase "8" as n8
+
+n1 --> n2 : PIX
+n1 --> n3 : CREDITO
+n1 --> n7 : default
+n2 --> n8
+n3 --> n4 : parcelas > 1
+n3 --> n5 : parcelas <= 1
+n4 --> n6
+n5 --> n6
+n6 --> n8
+n7 --> n8
+
+legend right
+  | Nó | Linhas | Conteúdo |
+  | 1 | 7-8 | acrescimo = 0; switch (pagamento) |
+  | 2 | 10-11 | case PIX: acrescimo = 0; break |
+  | 3 | 13 | case CREDITO: if (parcelas > 1) |
+  | 4 | 14 | acrescimo = subtotal * 0.08 |
+  | 5 | 16 | acrescimo = subtotal * 0.03 |
+  | 6 | 18 | break |
+  | 7 | 20 | default: acrescimo = 0 |
+  | 8 | 22 | return acrescimo |
+endlegend
+@enduml

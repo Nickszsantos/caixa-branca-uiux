@@ -1,0 +1,62 @@
+@startuml grafo_processar
+title Grafo de fluxo de controle - processar (N=13, E=19, V(G)=8)
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #333333
+}
+skinparam ArrowColor #333333
+
+usecase "1" as n1
+usecase "2" as n2
+usecase "3" as n3
+usecase "4" as n4
+usecase "5" as n5
+usecase "6" as n6
+usecase "7" as n7
+usecase "8" as n8
+usecase "9" as n9
+usecase "10" as n10
+usecase "11" as n11
+usecase "12" as n12
+usecase "13" as n13
+
+n1 --> n2
+n2 --> n3 : i < precos.length
+n2 --> n6 : fim do laço
+n3 --> n4 : precos[i] >= 0
+n3 --> n5 : precos[i] < 0
+n4 --> n5
+n5 --> n2 : i++
+n6 --> n7 : vip
+n6 --> n9 : !vip
+n7 --> n8 : subtotal > 100
+n7 --> n9 : subtotal <= 100
+n8 --> n9
+n9 --> n10
+n10 --> n11 : total >= 0
+n10 --> n13 : total < 0 (infactível)
+n11 --> n13
+
+n2 ..> n12 : NPE (precos == null)
+n9 ..> n12 : NPE (pagamento == null)
+n12 --> n13
+
+legend right
+  | Nó | Linhas | Conteúdo |
+  | 1 | 26-28 | subtotal = 0; try; i = 0 |
+  | 2 | 28 | i < precos.length |
+  | 3 | 29 | if (precos[i] >= 0) |
+  | 4 | 30 | subtotal += precos[i] |
+  | 5 | 28 | i++ |
+  | 6 | 33 | if (vip) |
+  | 7 | 33 | if (subtotal > 100) |
+  | 8 | 34 | subtotal = subtotal * 0.90 |
+  | 9 | 36 | total = subtotal + calcularAcrescimo(...) |
+  | 10 | 37 | if (total >= 0) |
+  | 11 | 38-39 | ultimoTotal = total; aprovado = true |
+  | 12 | 41-42 | catch (RuntimeException e) |
+  | 13 | 44 | return aprovado |
+  Linhas tracejadas = arestas excepcionais
+endlegend
+@enduml

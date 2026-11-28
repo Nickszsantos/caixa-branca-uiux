@@ -1,0 +1,35 @@
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-24.04.1-Ubuntu, mixed mode, sharing)
+
+=== TESTES NO ORIGINAL (falhas esperadas = defeitos do legado) ===
+[PASSOU ] CT01 - acréscimo PIX
+[PASSOU ] CT02 - acréscimo CREDITO parcelado (8%)
+[PASSOU ] CT03 - acréscimo CREDITO à vista (3%)
+[PASSOU ] CT04 - acréscimo forma desconhecida (default)
+[FALHOU ] CT05 - acréscimo 'credito' minúsculo deve ser 8%
+          esperado=8.0 observado=0.0
+[FALHOU ] CT06 - pagamento nulo deve lançar IllegalArgumentException
+          esperado exceção IllegalArgumentException, observado exceção NullPointerException
+[PASSOU ] CT07 - pedido simples PIX {50,30}
+[FALHOU ] CT08 - pedido sem itens deve ser recusado (false)
+          esperado=false observado=true
+[FALHOU ] CT09 - pedido com preço negativo deve ser recusado (false)
+          esperado=false observado=true
+[PASSOU ] CT10 - VIP com subtotal 100 (limite, sem desconto)
+[PASSOU ] CT11 - VIP com subtotal 150 (desconto 10%)
+[PASSOU ] CT12 - VIP com subtotal 100.01 (sem arredondamento no legado)
+[PASSOU ] CT13 - CREDITO 3x sobre 100 = 108
+[FALHOU ] CT14 - precos nulo deve lançar IllegalArgumentException
+          esperado exceção IllegalArgumentException, observado retorno normal: false
+[FALHOU ] CT15 - após pedido válido, precos nulo deve lançar exceção (estado stale)
+          esperado exceção IllegalArgumentException, observado retorno normal: true
+[FALHOU ] CT16 - pagamento nulo no processar deve lançar exceção
+          esperado exceção IllegalArgumentException, observado retorno normal: false
+[FALHOU ] CT17 - após pedido válido, pedido recusado não altera ultimoTotal
+          esperado=false observado=true
+[FALHOU ] CT18 - parcelas = 0 deve lançar IllegalArgumentException
+          esperado exceção IllegalArgumentException, observado retorno normal: 3.0
+-----
+Total: 18 | Passaram: 9 | Falharam: 9
+codigo_saida=1

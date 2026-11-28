@@ -1,0 +1,23 @@
+=== TESTES NO REVISADO (todos devem passar) ===
+[PASSOU ] CT01 - acréscimo PIX
+[PASSOU ] CT02 - acréscimo CREDITO parcelado (8%)
+[PASSOU ] CT03 - acréscimo CREDITO à vista (3%)
+[PASSOU ] CT04 - acréscimo forma desconhecida (default)
+[PASSOU ] CT05 - acréscimo 'credito' minúsculo / com espaços = 8%
+[PASSOU ] CT06 - pagamento nulo lança IllegalArgumentException
+[PASSOU ] CT07 - pedido simples PIX {50,30}
+[PASSOU ] CT08 - pedido sem itens é recusado e estado não muda
+[PASSOU ] CT09 - pedido com preço negativo é recusado e estado não muda
+[PASSOU ] CT10 - VIP com subtotal 100 (limite, sem desconto)
+[PASSOU ] CT11 - VIP com subtotal 150 (desconto 10%)
+[PASSOU ] CT12 - VIP com subtotal 100.01 (arredonda para 90.01)
+[PASSOU ] CT13 - CREDITO 3x sobre 100 = 108
+[PASSOU ] CT14 - precos nulo lança IllegalArgumentException
+[PASSOU ] CT15 - após pedido válido, precos nulo lança exceção e preserva ultimoTotal
+[PASSOU ] CT16 - pagamento nulo no processar lança exceção
+[PASSOU ] CT17 - após pedido válido, pedido recusado não altera ultimoTotal
+[PASSOU ] CT18 - parcelas = 0 lança IllegalArgumentException
+[PASSOU ] CT19 - elemento nulo no array lança IllegalArgumentException
+-----
+Total: 19 | Passaram: 19 | Falharam: 0
+codigo_saida=0
