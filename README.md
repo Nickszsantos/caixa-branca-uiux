@@ -24,6 +24,8 @@ atividade-caixa-branca/
 └── README.md
 ```
 
+Em `original/`, a lógica do código-base foi mantida sem alterações; apenas a declaração de pacote da linha 1 foi definida como `package original;`, para permitir compilar o original e o revisado no mesmo projeto.
+
 **Requisito:** JDK 11 ou superior. Os testes são um programa Java repetível, sem dependências externas (não usa JUnit nem Maven).
 
 **Executar tudo** (na raiz do repositório):
@@ -83,6 +85,14 @@ Fontes em `diagramas/*.puml`; imagens geradas em `diagramas/*.png`.
 ### 4.2 `processar`
 
 ![Grafo processar](diagramas/grafo_processar.png)
+
+### Interação entre os dois métodos
+
+`processar` chama `calcularAcrescimo` uma única vez, no nó 9 (l.36), passando o `subtotal` já com o desconto VIP aplicado. Consequências para o fluxo e para os testes:
+
+- **Ordem das regras:** o acréscimo é calculado sobre o subtotal **depois** do desconto VIP (nós 7-8 antes do nó 9). Os testes que combinam as duas regras passam por `processar` e por um caminho de `calcularAcrescimo`: CT13 (`CREDITO` com 3 parcelas, caminho C2) e CT07/CT10/CT11/CT12 (`PIX`, caminho C1).
+- **Propagação de exceção:** o `NullPointerException` do `switch` em `calcularAcrescimo` (C-nulo) não é tratado ali; ele sobe até o `catch` de `processar`, que o engole (aresta 9→12, caminho P8). CT06 mostra o comportamento do método isolado e CT16 mostra o efeito no método que o chama.
+- **Estado:** `calcularAcrescimo` não altera estado; quem grava `ultimoTotal` e `aprovado` é só `processar` (nó 11), por isso os defeitos de estado (CT15, CT17) estão apenas em `processar`.
 
 ### Convenções adotadas
 
@@ -155,27 +165,27 @@ Os testes do original afirmam o comportamento **correto** esperado; por isso, as
 
 ![Execução dos testes no revisado](evidencias/execucao_revisado.png)
 
-| ID | Método / caminho | Entrada | Pré-condição | Esperado | Observado (original) | Observado (revisado) |
-|---|---|---|---|---|---|---|
-| CT01 | acréscimo / C1 | `"PIX", 100, 1` | n/a | 0 | 0.0 (passou) | 0.00 (passou) |
-| CT02 | acréscimo / C2 | `"CREDITO", 100, 3` | n/a | 8 | 8.0 (passou) | 8.00 (passou) |
-| CT03 | acréscimo / C3 | `"CREDITO", 100, 1` | n/a | 3 | 3.0 (passou) | 3.00 (passou) |
-| CT04 | acréscimo / C4 | `"BOLETO", 100, 1` | n/a | 0 | 0.0 (passou) | 0.00 (passou) |
-| CT05 | acréscimo / C4 | `"credito", 100, 3` | n/a | 8 | 0.0 (**falhou**) | 8.00 (passou) |
-| CT06 | acréscimo / exceção | `null, 100, 1` | n/a | `IllegalArgumentException` | `NullPointerException` (**falhou**) | passou |
-| CT07 | processar / P2 | `{50,30}, "PIX", false, 1` | instância nova | `true`, total 80 | passou | passou |
-| CT08 | processar / P1 | `{}, "PIX", false, 1` | instância nova | `false` | `true` (**falhou**) | passou |
-| CT09 | processar / P3 | `{-10,20}, "PIX", false, 1` | instância nova | `false` | `true` (**falhou**) | passou |
-| CT10 | processar / P4 | `{100}, "PIX", true, 1` | instância nova | `true`, total 100 (limite) | passou | passou |
-| CT11 | processar / P5 | `{150}, "PIX", true, 1` | instância nova | total 135 | passou | passou |
-| CT12 | processar / P5 | `{100.01}, "PIX", true, 1` | instância nova | 90.009 (original) / 90.01 (revisado, 2 casas) | passou | passou |
-| CT13 | processar | `{100}, "CREDITO", false, 3` | instância nova | total 108 | passou | passou |
-| CT14 | processar / P7 | `null, "PIX", false, 1` | instância nova | `IllegalArgumentException` | retorno `false`, NPE engolido (**falhou**) | passou |
-| CT15 | processar / P7 | CT07 e depois `null, "PIX", false, 1` | **mesma instância** | exceção e `ultimoTotal` = 80 | retorno `true` por estado antigo (**falhou**) | passou |
-| CT16 | processar / P8 | `{10}, null, false, 1` | instância nova | `IllegalArgumentException` | retorno `false`, NPE engolido (**falhou**) | passou |
-| CT17 | processar / P3 | CT07 e depois `{-1}, "PIX", false, 1` | mesma instância | `false`, `ultimoTotal` = 80 | retorno `true` (**falhou**) | passou |
-| CT18 | acréscimo / validação | `"CREDITO", 100, 0` | n/a | `IllegalArgumentException` | retorno 3.0 (**falhou**) | passou |
-| CT19 | processar / validação | `{10, null}, "PIX", false, 1` | instância nova | `IllegalArgumentException` | não executado (só no revisado) | passou |
+| ID | Método / caminho | Entrada | Pré-condição | Esperado | Observado (original) | Situação (original) | Observado (revisado) | Situação (revisado) | Evidência |
+|---|---|---|---|---|---|---|---|---|---|
+| CT01 | acréscimo / C1 | `"PIX", 100, 1` | n/a | 0 | 0.0 | Passou | 0.00 | Passou | linha CT01 de `saida_*.txt` |
+| CT02 | acréscimo / C2 | `"CREDITO", 100, 3` | n/a | 8 | 8.0 | Passou | 8.00 | Passou | linha CT02 de `saida_*.txt` |
+| CT03 | acréscimo / C3 | `"CREDITO", 100, 1` | n/a | 3 | 3.0 | Passou | 3.00 | Passou | linha CT03 de `saida_*.txt` |
+| CT04 | acréscimo / C4 | `"BOLETO", 100, 1` | n/a | 0 | 0.0 | Passou | 0.00 | Passou | linha CT04 de `saida_*.txt` |
+| CT05 | acréscimo / C4 | `"credito", 100, 3` | n/a | 8 | 0.0 | **Falhou** | 8.00 | Passou | linha CT05 de `saida_*.txt` |
+| CT06 | acréscimo / exceção | `null, 100, 1` | n/a | `IllegalArgumentException` | `NullPointerException` | **Falhou** | `IllegalArgumentException` | Passou | linha CT06 de `saida_*.txt` |
+| CT07 | processar / P2 | `{50,30}, "PIX", false, 1` | instância nova | `true`, total 80 | `true`, 80.0 | Passou | `true`, 80.00 | Passou | linha CT07 de `saida_*.txt` |
+| CT08 | processar / P1 | `{}, "PIX", false, 1` | instância nova | `false` | `true` | **Falhou** | `false` | Passou | linha CT08 de `saida_*.txt` |
+| CT09 | processar / P3 | `{-10,20}, "PIX", false, 1` | instância nova | `false` | `true` | **Falhou** | `false` | Passou | linha CT09 de `saida_*.txt` |
+| CT10 | processar / P4 | `{100}, "PIX", true, 1` | instância nova | `true`, total 100 (limite) | `true`, 100.0 | Passou | `true`, 100.00 | Passou | linha CT10 de `saida_*.txt` |
+| CT11 | processar / P5 | `{150}, "PIX", true, 1` | instância nova | total 135 | 135.0 | Passou | 135.00 | Passou | linha CT11 de `saida_*.txt` |
+| CT12 | processar / P5 | `{100.01}, "PIX", true, 1` | instância nova | 90.009 (original) / 90.01 (revisado, 2 casas) | 90.009 | Passou | 90.01 | Passou | linha CT12 de `saida_*.txt` |
+| CT13 | processar + acréscimo | `{100}, "CREDITO", false, 3` | instância nova | total 108 | 108.0 | Passou | 108.00 | Passou | linha CT13 de `saida_*.txt` |
+| CT14 | processar / P7 | `null, "PIX", false, 1` | instância nova | `IllegalArgumentException` | retorno `false` (NPE engolido) | **Falhou** | `IllegalArgumentException` | Passou | linha CT14 de `saida_*.txt` |
+| CT15 | processar / P7 | CT07 e depois `null, "PIX", false, 1` | **mesma instância** | exceção e `ultimoTotal` = 80 | retorno `true` por estado antigo | **Falhou** | exceção; `ultimoTotal` = 80.00 | Passou | linha CT15 de `saida_*.txt` |
+| CT16 | processar + acréscimo / P8 | `{10}, null, false, 1` | instância nova | `IllegalArgumentException` | retorno `false` (NPE engolido) | **Falhou** | `IllegalArgumentException` | Passou | linha CT16 de `saida_*.txt` |
+| CT17 | processar / P3 | CT07 e depois `{-1}, "PIX", false, 1` | mesma instância | `false`, `ultimoTotal` = 80 | retorno `true` | **Falhou** | `false`; `ultimoTotal` = 80.00 | Passou | linha CT17 de `saida_*.txt` |
+| CT18 | acréscimo / validação | `"CREDITO", 100, 0` | n/a | `IllegalArgumentException` | retorno 3.0 | **Falhou** | `IllegalArgumentException` | Passou | linha CT18 de `saida_*.txt` |
+| CT19 | processar / validação | `{10, null}, "PIX", false, 1` | instância nova | `IllegalArgumentException` | não executado (teste só no revisado) | n/a | `IllegalArgumentException` | Passou | linha CT19 de `saida_*.txt` |
 
 **Resumo das execuções reais:** original, 18 testes, 9 passaram e 9 falharam (CT05, CT06, CT08, CT09, CT14, CT15, CT16, CT17, CT18); revisado, 19 testes, 19 passaram.
 
